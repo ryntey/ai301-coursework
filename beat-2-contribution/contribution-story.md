@@ -11,7 +11,7 @@ files and no evidence uploads are part of Assignment 5.
 **Student:** Lauryn Allotey
 **GitHub Username:** ryntey
 **Issue:** [ArduPilot/ardupilot#8503](https://github.com/ArduPilot/ardupilot/issues/8503)
-**Pull Request:** not opened yet (2026-11-19). The branch is ready: see `beat-2-contribution/ardupilot-8503/`
+**Pull Request:** https://github.com/ArduPilot/ardupilot/pull/35432#issue-6673157407
 
 One repository, built across units 9 to 12, telling the whole story of your real
 contribution. Fill it as you work, not at the end — the sections below ask for evidence that
@@ -355,7 +355,7 @@ Pr-Precheck
 
 ## Pull Request
 
-**PR Link:** [GitHub PR URL when opened]
+**PR Link:** (https://github.com/ArduPilot/ardupilot/pull/35432#issue-6673157407)
 
 **PR Description:** **PR Description:** draft in `beat-2-contribution/ardupilot-8503/pr-description.md`,
 following ArduPilot's PR template (Summary / Classification & Testing /
