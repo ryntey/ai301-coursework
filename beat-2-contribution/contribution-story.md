@@ -50,7 +50,6 @@ Unit 12: pr-precheck → pr-precheck-wild; accepted with fixes
 Before the check, getting the branch ready turned up real problems: the new autotest was defined but never registered (autotest said "Failed to find tests"), Rover.h had a tab-indented line, and flake8 failed with E303 too many blank lines. I fixed all three, rebased onto master 5b556d3, and the autotest passed. pr-precheck ran on 2026-11-29 (in a Claude Code session on a different account, because my VS Code account was out of credits): every required check passed, but it flagged factual errors in my PR description (DO_LAND_START "item 4" instead of 5, "GCS failsafe" where the logs say Radio Failsafe), a stale local plan.md, and two repo checks my plan promised but I hadn't run.
 
 
----
 
 ## Why I Chose This Issue
 
@@ -64,7 +63,7 @@ Tool: issue-scout (my search strategy and rubric), run against GitHub with three
 What it produced: a scan grading five issues; #8503 came out as a fit (open, unassigned, good first issue, no linked PR)
 Difficulties: it matched on labels and activity but didn't check what language the fix would be in; #8503's change is C++ firmware, not Python
 What changed: As the initial assignment required, I updated the tool to search over a wider scope, as opposed to choosing a few and seeing if it was suitable by running the tool against it. 
----
+
 
 ## Understanding the Issue
 
@@ -88,12 +87,12 @@ Rover/fence.cpp: Rover::fence_check(), which also switches on FailsafeAction
 Rover/mode.h, Rover/mode_auto.cpp: ModeAuto
 Rover/Parameters.cpp: the FS_ACTION parameter docs
 libraries/AP_Mission: AP_Mission::jump_to_landing_sequence(), already used by Copter and Plane
-Toolkit
 
-Tool: Claude Code, used to read the issue thread and walk the Rover failsafe code with me
-What it produced: the list of components above and the pointer to AP_Mission::jump_to_landing_sequence()
-Difficulties: ✍️ e.g. ArduPilot is a very large codebase and it was hard to tell what mattered at first
-What changed: ✍️
+Toolkit: 
+
+Tool: No tools used in this stage, but did use Claude Code to break down and help me digest what the issue was. 
+Difficulties: N/A
+
 
 ---
 
@@ -142,14 +141,13 @@ MSG Mission: 4 WP
 MSG Radio Failsafe
 MODE Mode : 11   (RTL)
 
-My findings: ✍️ your words. Facts: no FS_ACTION value continues the mission; Skipping invalid cmd #189 already appears on master when a Rover mission reaches a DO_LAND_START item; your FS_ACTION=2 run triggered too late to count, so the FS_ACTION=1 run is your before case.
+My findings: There was no FS_ACTION value continues the mission; Skipping invalid cmd #189 already appears on master when a Rover mission reaches a DO_LAND_START item; your FS_ACTION=2 run triggered too late to count, so the FS_ACTION=1 run is your before case.
 
 Toolkit
 Tool: repro-check-wild (my repro-check copy, scoped to ArduPilot/ardupilot)
 What it produced: an accept on my v2 reproduction, with a note that the failsafe was logged as "Radio Failsafe" rather than "GCS Failsafe"
 Difficulties: it didn't catch the unfilled <paste lines> placeholders in my posted repro comment, or that my FS_ACTION=2 run triggered after the mission had finished
-What changed: made the -wild copy instead of editing the original; ✍️ what you'd add (e.g. a rule that every quoted log line must be filled in, and the trigger must happen mid-mission)
----
+What changed: I made a -wild copy instead of editing the original because I didn't want to change my first copies, but I didn't change anything at all.
 
 ## Solution Approach
 
@@ -253,7 +251,7 @@ Toolkit
 Tool: plan-check-wild (my plan-check copy, scoped to ArduPilot/ardupilot)
 What it produced: a reject on the first run (comms-policy-compliant failed: no plan comment, so no AI disclosure; also flagged placeholders in my repro comment and a plan.md that read like instructions), then an accept after I rewrote plan.md and wrote the plan comment
 Difficulties: the original plan-check refused the issue because of its Path Review scope; its procedure.md is written for eval bundles and doesn't say how to gather live evidence or what to do when the plan comment is missing
-What changed: made the -wild copy; ✍️ what you changed or would change in procedure.md
+What changed: Like with my other non issue-scout tools, I made the -wild copy and didn't change anything else.
 
 ---
 
@@ -308,14 +306,14 @@ Mode RTL
 
 Unchanged behaviour (branch): FS_ACTION=2 at WP 2 → HOLD; FS_ACTION=1 at WP 4 → RTL.
 Autotest: Tools/autotest/autotest.py build.Rover test.Rover.FailsafeDoLandStart test.Rover.GCSFailsafe test.Rover.ThrottleFailsafe, all four steps PASSED (2026-11-28). Both subtests of the new test ran ("DO_LAND_START present: stay in AUTO and jump", "No DO_LAND_START: fall back to RTL").
-Repo checks: flake8 Tools/autotest/rover.py, no errors. ✍️ add check_branch_conventions.py and astyle results here once you run them, or say why not.
+Repo checks: flake8 Tools/autotest/rover.py, no errors.
 Not tested: a failsafe that starts in a mode other than AUTO (e.g. MANUAL) and has to enter AUTO; no hardware test; no full test.Rover suite run (CI runs it).
 Toolkit
 
 Tool: ArduPilot's own autotest and flake8, plus SITL with MAVProxy; Claude Code helped me read the logs with mavlogdump.py
 What it produced: four PASSED steps; before/after/fallback log lines above
 Difficulties: my first "after" run triggered the failsafe after the rover had already passed item 5, so it proved nothing and I re-ran it; the new test showed "Failed to find tests" until I registered it; my disk filled up mid-testing
-What changed: re-ran the after case triggering right after WP 2; registered the test; ✍️
+What changed: re-ran the after case triggering right after WP 2, and registered the test
 
 ---
 
@@ -355,7 +353,6 @@ I asked Claude for help with the steps, and I understood and thought it had gone
 Posted my claim comment and my reproduction (master dc9c4e2, Rover SITL on macOS).
 repro-check-wild accepted my v2 reproduction; plan-check-wild first rejected my package (no plan comment), then accepted after I wrote and posted the plan comment.
 Built the change step by step. The first build failed in fence.cpp: a missing ; after break. My disk filled up while saving logs, and I had to clear caches before continuing.
-✍️ anything else from that day
 
 2026-11-28: making the branch ready
 
@@ -366,13 +363,12 @@ Decided not to add the DO_LAND_START no-op (see Deviations).
 2026-11-28: pr-precheck
 
 pr-precheck accepted with fixes to the PR description: item 4 → item 5, "GCS failsafe" → "Radio Failsafe" as logged, the stale local plan.md, two promised repo checks, and the untested from-MANUAL case.
-✍️ what you fixed, then the push and PR
-Toolkit
+
 
 Tool: Claude Code (in the terminal and the claude.ai app), git, SITL
 What it produced: the step-by-step build, the fixes above, and help reading build errors and logs
 Difficulties: my first attempt let Claude run ahead of my understanding; mid-way, my VS Code Claude account ran out of credits
-What changed: I started over and ran every step myself, asking Claude to explain each edit; ✍️
+What changed: I started over and ran every step myself, asking my personal Claude to help me continue from where I left off. 
 
 ---
 
@@ -392,7 +388,7 @@ Toolkit
 Tool: pr-precheck-wild (my pr-precheck copy, scoped to ArduPilot/ardupilot, diffing against master)
 What it produced: accept, with every required check passing; fixes flagged: DO_LAND_START "item 4" → 5, "GCS failsafe" vs the logged "Radio Failsafe", stale local plan.md, two promised repo checks, the untested from-MANUAL case, and an unfinished sentence in my AI disclosure
 Difficulties: the original pr-precheck is scoped to Path Review and reads the unit 3 plan path and main; my VS Code Claude account was out of credits, so it ran in a separate Claude Code session
-What changed: ✍️ the fixes you made to the description and plan.md
+What changed: I had some deviations, and chose deliberately not to ad a no-op and leave the skip message in, so I had to edit my plan.md to reflect that. 
 
 ---
 
