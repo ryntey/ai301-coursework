@@ -48,22 +48,58 @@ only one run occurred. **The last score in your list must match the agreement li
 
 **Package analysis**
 
-[Pick one scored package (`pkg-01` through `pkg-20` — the four `calib-` packages are never
-scored). Name it by id, say what your rubric decided and what the gold label said, and
-explain why your rubric read it that way.]
+`pkg-12` (prettier/prettier#19795, range formatting appends a stray token). My rubric
+decided **reject**; the gold label is **accept**. This is one of my two disagreements in the
+final run (`pkg-12  accept  reject   NO     failed: steps-followable`).
+
+The rubric failed it on `steps-followable`. The report's only step is "ran the issue's script
+verbatim in an empty directory: `$ node repro.mjs`", and it describes `repro.mjs` as
+"containing the issue's two `prettier.format` calls" instead of printing the file. My pass
+condition says to "fail when any step depends on what the reader cannot access", and my
+verdict rule says "Anything that comes across unclear counts as a full fail as it is not a
+certain pass." The grader read the unshown script as something the reader can't access and,
+being unsure, counted it as a fail. Gold reads it differently: the issue states both inputs,
+the exact `rangeStart`/`rangeEnd` values and `parser: "babel"`, and the report shows both
+outputs plus the re-parse error. So a stranger can rebuild `repro.mjs` from public text, and
+the reproduction (`});` becoming `};);`, `};` becoming `};;` on 3.9.6) is the issue's exact
+behaviour. My rubric checked whether the steps were written out in full, when it should have
+checked whether a stranger could actually re-run them.
 
 **Check rationale**
 
-[Quote one check from the `rubric.md` you uploaded to `tools/repro-check/`, exactly as it reads now.
-Then say why it reads that way — what you revised to get there, or what you rejected in
-favour of it.]
+> **steps-followable**: Evidence: "The repro report's reproduction steps, read against the
+> issue context and the repo-facts block for prerequisites, setup, commands, inputs, and
+> expected starting state." Pass condition: "Pass when a stranger with public access could run
+> steps as written, from the starting state to the final command, fail when any step depends
+> on what the reader cannot access." Weight: required.
+
+It reads this way because the starter rubric warned that structure-shaped checks make graders
+disagree, so I judged the outcome (can a stranger re-run it?) and not the shape (how many
+steps, whether a template was used). "A stranger with public access" is there so the
+unfollowable-comms packages fail: steps that leave out a driver, a config or a private file
+can't be re-run by someone outside the reporter's machine. I named the issue context and
+repo-facts block as evidence so a step could count as followable when the missing detail is
+public in the issue.
+
+[CONFIRM / EDIT: say what you actually revised to get here, e.g. an earlier wording you
+rejected such as "steps are complete" or "lists every command", and why you dropped it. Only
+you know your earlier drafts. The repo has one commit of this file.]
 
 **Trade-offs**
 
-[Every check gives something up. Any one of these is a complete answer: a package whose
-result it changes, a canary you re-ran with `--only`, a case you accept it will miss, or a
-stated reason nothing changed elsewhere. "Nothing changed, and here is how I know" earns
-the point in full when the reason follows.]
+`steps-followable`, combined with my verdict rule that unclear counts as a fail, changes the
+result of two clear-accept packages: `pkg-05` and `pkg-12` both came back reject with
+`failed: steps-followable`, which is why clear-accept scored 6/8. In `pkg-05` the report
+describes `env.yml` ("a valid `dependencies:` list plus a `category:` section") without
+printing it. In `pkg-12` it describes `repro.mjs` without printing it. In both cases the
+grader treated a described-but-not-shown file as inaccessible.
+
+I accept that cost. The check exists for the packages that really are unfollowable, and
+unfollowable-comms scored 3/3. `pkg-06`, for example, has steps that omit the driver on a
+Windows-specific issue. Loosening it to "the reader could probably reconstruct the file"
+would risk letting those through, and a false accept means a bad package gets posted. A
+false reject only means a good one is held for one more edit. The final run still met the
+bar at 18/20.
 
 ---
 
